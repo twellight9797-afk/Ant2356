@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Database System (Final Fixed)</title>
+    <style>
+        :root { --red: #721c24; --yellow: #856404; --green: #155724; }
+        body { font-family: sans-serif; background-color: #000; color: #ccc; padding: 20px; font-size: 13px; }
+        .container { max-width: 600px; margin: auto; background: #1a1a1a; padding: 20px; border-radius: 10px; border: 1px solid #333; }
+        h3 { color: #fff; text-align: center; font-size: 16px; margin-top: 0; }
+        
+        label { display: block; margin: 10px 0 5px; color: #888; font-size: 11px; }
+        input, textarea { width: 100%; padding: 8px; background: #222; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box; font-size: 12px; }
+        
+        .color-selector { display: flex; gap: 15px; margin: 10px 0; }
+        .dot { height: 12px; width: 12px; border-radius: 50%; display: inline-block; }
+
+        .issue-block { background: #252525; padding: 10px; margin-bottom: 10px; border-radius: 5px; border-left: 3px solid #007bff; }
+        
+        button { cursor: pointer; border-radius: 4px; border: none; font-weight: bold; }
+        .btn-add { background: #333; color: #fff; padding: 5px 10px; margin: 10px 0; font-size: 11px; }
+        .btn-add:hover { background: #444; }
+        .btn-save { background: #28a745; color: white; width: 100%; padding: 12px; font-size: 14px; margin-top: 10px; }
+        
+        .search-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid #333; }
+        .search-input { border: 2px solid #007bff; border-radius: 20px; padding: 10px 20px; }
+
+        .result-card { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; }
+        .btn-group { display: flex; gap: 5px; margin-top: 10px; }
+        .btn-sub { flex: 1; padding: 6px; background: rgba(0,0,0,0.3); color: #fff; font-size: 11px; border: 1px solid #555; }
+        .info-panel { background: rgba(0,0,0,0.4); padding: 10px; margin-top: 10px; border-radius: 4px; display: none; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3>CUSTOMER DATABASE</h3>
+
+    <label>NAME</label>
+    <input type="text" id="custName" placeholder="Customer နာမည်...">
+
+    <label>LEVEL</label>
+    <div class="color-selector">
+        <label><input type="radio" name="level" value="red"> <span class="dot" style="background:#ff4d4d"></span> အနီ</label>
+        <label><input type="radio" name="level" value="yellow"> <span class="dot" style="background:#ffcc00"></span> အဝါ</label>
+        <label><input type="radio" name="level" value="green" checked> <span class="dot" style="background:#2ecc71"></span> အစိမ်း</label>
+    </div>
+
+    <div id="issueWrapper">
+        <div class="issue-block">
+            <label>ပြဿနာ (၁)</label>
+            <input type="text" class="issue-in" placeholder="ဘာဖြစ်တာလဲ">
+            <label>ဖြေရှင်းနည်း</label>
+            <textarea class="sol-in" rows="1" placeholder="ဘယ်လိုပြောလိုက်လဲ"></textarea>
+        </div>
+    </div>
+    
+    <button class="btn-add" onclick="addNewIssueBox()">+ ပြဿနာထပ်တိုးရန်</button>
+
+    <div style="display: flex; gap: 10px;">
+        <div style="flex:1">
+            <label>ORDER</label>
+            <textarea id="orderVal" rows="2"></textarea>
+        </div>
+        <div style="flex:1">
+            <label>အမ်းငွေ</label>
+            <textarea id="changeVal" rows="2"></textarea>
+        </div>
+    </div>
+
+    <button class="btn-save" onclick="handleSave()">သိမ်းဆည်းမည်</button>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="ပြန်ရှာရန် နာမည်ရိုက်ပါ..." onkeyup="handleSearch()">
+        
+        <div id="resultCard" class="result-card">
+            <h4 id="resTitle" style="margin:0; color:#fff;"></h4>
+            <div class="btn-group">
+                <button class="btn-sub" onclick="showPanel('p-issue')">ISSUES</button>
+                <button class="btn-sub" onclick="showPanel('p-order')">ORDER</button>
+                <button class="btn-sub" onclick="showPanel('p-change')">CHANGE</button>
+            </div>
+            <div id="p-issue" class="info-panel"></div>
+            <div id="p-order" class="info-panel"></div>
+            <div id="p-change" class="info-panel"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let boxCount = 1;
+
+    // ပြဿနာအကွက်အသစ်တိုးတဲ့အပိုင်း (Fixed)
+    function addNewIssueBox() {
+        boxCount++;
+        const wrapper = document.getElementById('issueWrapper');
+        const newDiv = document.createElement('div');
+        newDiv.className = 'issue-block';
+        newDiv.innerHTML = `
+            <label>ပြဿနာ (${boxCount})</label>
+            <input type="text" class="issue-in">
+            <label>ဖြေရှင်းနည်း</label>
+            <textarea class="sol-in" rows="1"></textarea>
+        `;
+        wrapper.appendChild(newDiv);
+    }
+
+    // ဒေတာသိမ်းတဲ့အပိုင်း (Fixed)
+    function handleSave() {
+        const name = document.getElementById('custName').value.trim();
+        const level = document.querySelector('input[name="level"]:checked').value;
+        const order = document.getElementById('orderVal').value;
+        const change = document.getElementById('changeVal').value;
+        
+        if(!name) { alert("နာမည်ထည့်ပါဦး"); return; }
+
+        const issues = document.getElementsByClassName('issue-in');
+        const sols = document.getElementsByClassName('sol-in');
+        let issueArray = [];
+
+        for(let i=0; i<issues.length; i++) {
+            if(issues[i].value.trim() !== "") {
+                issueArray.push({ prob: issues[i].value, ans: sols[i].value });
+            }
+        }
+
+        const customerObj = { name, level, issueArray, order, change };
+        
+        let currentDB = JSON.parse(localStorage.getItem('myCustomerDB')) || [];
+        // အဟောင်းရှိရင် ဖျက်ပြီး အသစ်သွင်းမယ်
+        currentDB = currentDB.filter(item => item.name.toLowerCase() !== name.toLowerCase());
+        currentDB.push(customerObj);
+        
+        localStorage.setItem('myCustomerDB', JSON.stringify(currentDB));
+        alert("အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ");
+        location.reload(); 
+    }
+
+    // ရှာဖွေတဲ့အပိုင်း (Fixed)
+    function handleSearch() {
+        const key = document.getElementById('searchInput').value.toLowerCase();
+        const db = JSON.parse(localStorage.getItem('myCustomerDB')) || [];
+        const card = document.getElementById('resultCard');
+
+        if(!key) { card.style.display = "none"; return; }
+
+        const match = db.find(c => c.name.toLowerCase().includes(key));
+
+        if(match) {
+            card.style.display = "block";
+            card.style.background = match.level === 'red' ? '#4a1014' : (match.level === 'yellow' ? '#4a3d0a' : '#0a3d16');
+            document.getElementById('resTitle').innerText = "Customer: " + match.name;
+            
+            // Issue Panel
+            let iHtml = "";
+            match.issueArray.forEach((x, idx) => {
+                iHtml += `<b>${idx+1}. ${x.prob}</b><br><span style="color:#2ecc71">-> ${x.ans}</span><br>`;
+            });
+            document.getElementById('p-issue').innerHTML = iHtml || "မှတ်တမ်းမရှိပါ။";
+            document.getElementById('p-order').innerHTML = match.order || "အော်ဒါမှတ်တမ်းမရှိပါ။";
+            document.getElementById('p-change').innerHTML = match.change || "အမ်းငွေမှတ်တမ်းမရှိပါ။";
+        } else {
+            card.style.display = "none";
+        }
+    }
+
+    function showPanel(id) {
+        document.querySelectorAll('.info-panel').forEach(p => p.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
